@@ -108,7 +108,7 @@ This is a guarantee that the English version is not going to change anymore.
 You should now push more commits to the existing branch in this repository which sync up the changes to your language.
 It is recommended to have a second person review your translations, but this is less strict than in the Active Stage.
 
-Once you are satisfied with your work, add the label of your language, e.g. “🇪🇸 ES”.
+Once you are satisfied with your work, add the label of your language, e.g. “🇺🇦 UK”.
 Now we have a good overview over which translations are done and which ones are missing.
 As soon as all translations are added (this can take up to a few weeks for large changes), the pull request can be merged.
 The change immediately goes live for all languages at the same time.
@@ -126,6 +126,15 @@ The last commit that still includes them is 9ec9e1d9967e8a29772629db18bd15473621
 If you want to translate the website to Russian, it may be easier to only translate that changes since then, rather than translating everything from scratch.
 Your choice.
 
+## Translating to Spanish
+
+Previously, the documentation was available in Spanish.
+However, the translations were abandoned at some point.
+The last commit that still includes them is 78c036f6a8feb3e0122d83b1b486041a753a65c8.
+
+If you want to translate the website to Spanish, it may be easier to only translate the changes since then, rather than translating everything from scratch.
+Your choice.
+
 ## Tips & Tricks
 
 ### Creating the Content Files
@@ -138,7 +147,7 @@ There are several places in the configuration that need to be translated, too.
 It is best to go over every file in `site/docs/.vitepress/` and check if there are things that need to be adjusted for your language.
 Regarding the config, it may make sense not to copy the English version, as there are some exceptions to English in how it is configured.
 Instead, you can copy a different language for the structure (and read the English config for the content).
-For example, it helps to display three files next to each other: Spanish for structure, English for content, and your new language.
+For example, it helps to display three files next to each other: Ukrainian for structure, English for content, and your new language.
 
 ### Freedom in Deviating from English
 
