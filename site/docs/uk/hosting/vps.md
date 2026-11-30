@@ -203,7 +203,7 @@ systemd --- це потужний менеджер служб, який пере
    - `WantedBy=multi-user.target` --- визначає стан системи, в якому повинен запускатися сервіс.
      `multi-user.target` --- типове значення для серверів.
 
-   > Для отримання додаткової інформації про файли служб, прочитайте [це](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/using_systemd_unit_files_to_customize_and_optimize_your_system/assembly_working-with-systemd-unit-files_working-with-systemd).
+   > Для отримання додаткової інформації про файли служб, прочитайте [це](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html).
 
 4. Перезавантажуйте systemd кожного разу, коли ви редагуєте службу:
 
@@ -381,7 +381,7 @@ Deno.serve(async (req) => {
 Щоб підключити бота, який працює на вебхуках, до зовнішнього світу, вам потрібно придбати домен.
 Ми знову будемо пояснювати це на прикладі Hostinger, але є багато інших сервісів, і всі вони працюють аналогічно.
 
-Перейдіть на [сторінку пошуку доменного імені](https://www.hostinger.com/ua/kupyty-domen).
+Перейдіть на [сторінку пошуку доменного імені](https://www.hostinger.com/ua/domains).
 У полі для введення тексту введіть доменне імʼя у вигляді `<імʼя>.<зона>`.
 Наприклад, `example.com`.
 
