@@ -24,7 +24,7 @@ next: false
 npm install --save-dev grammy-emulate
 ```
 
-Peer-залежності: `grammy ^1.40` та, за бажанням, `vitest ^1` для власних зіставлень.
+Peer-залежності: `grammy ^1.40` та, за бажанням, `vitest ^1` для власних матчерів.
 
 ## Швидкий старт
 
@@ -227,9 +227,9 @@ await emu.faults.during(
 Підтримуються коди `400`, `401`, `403`, `404` та `429`.
 За замовчуванням `count` дорівнює `1` --- збій станеться лише під час наступного виклику.
 
-## Функції зіставлення Vitest
+## Матчери Vitest
 
-Імпорт `grammy-emulate/vitest` додає до `expect` функції зіставлення для перевірки ботів.
+Імпорт `grammy-emulate/vitest` додає до `expect` функції матчерів для перевірки ботів.
 
 ```ts
 expect(reply).toMatchReply("привіт");
@@ -241,7 +241,7 @@ await expect(emu.in(dm)).toHaveReplyCount(2);
 await expect(answer).toHaveAnsweredCallback();
 ```
 
-Функціям зіставлення можна передавати безпосередньо той самий інспектор, що й у `emu.in(chat).replies()`.
+Функціям матчерів можна передавати безпосередньо той самий інспектор, що й у `emu.in(chat).replies()`.
 
 ## Що охоплює емулятор
 
