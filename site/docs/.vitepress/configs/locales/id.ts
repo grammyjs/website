@@ -239,6 +239,10 @@ const pluginThirdparty = {
       link: "/id/plugins/entity-parser",
     },
     {
+      text: "Pengujian End-to-End",
+      link: "/id/plugins/grammy-emulate",
+    },
+    {
       text: "[Kirim PR-mu!]",
       link: "/id/plugins/#buat-plugin-mu-sendiri",
     },
