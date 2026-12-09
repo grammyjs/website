@@ -97,3 +97,17 @@ function replaceSymbolLinks(
 
   return newText;
 }
+
+export function escapeAngleBrackets(markdown: string) {
+  return markdown.replace(
+    /(`+)[\s\S]*?(?<!`)\1(?!`)|`+|[^`]+/g,
+    (part) => part.startsWith("`") ? part : escapeProse(part),
+  );
+}
+
+function escapeProse(text: string) {
+  // `scheme\://` stops linkify from turning `https://x/<id>` into a broken link.
+  return text
+    .replace(/\b([a-z][a-z\d+.-]*):(?=\/\/[^\s<>]*<[^\s<>]+>)/gi, "$1\\:")
+    .replace(/(?<!\\)<(?![a-z][a-z\d+.-]{1,31}:[^\s<>]*>)/gi, "\\<");
+}
