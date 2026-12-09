@@ -106,8 +106,18 @@ export function escapeAngleBrackets(markdown: string) {
 }
 
 function escapeProse(text: string) {
-  // `scheme\://` stops linkify from turning `https://x/<id>` into a broken link.
+  // Linkify stops at `<`, so URLs with `<...>` placeholders become explicit links.
   return text
-    .replace(/\b([a-z][a-z\d+.-]*):(?=\/\/[^\s<>]*<[^\s<>]+>)/gi, "$1\\:")
+    .replace(/\b(?:https?|ftp):\/\/(?:[^\s<>]|<[^\s<>]+>)+/gi, (url) => {
+      if (!url.includes("<")) return url;
+
+      const trail = url.match(/[.,;:!?'")\]]*$/)![0];
+
+      url = url.slice(0, url.length - trail.length);
+
+      const href = url.replaceAll("<", "%3C").replaceAll(">", "%3E");
+
+      return `[${url}](${href})${trail}`;
+    })
     .replace(/(?<!\\)<(?![a-z][a-z\d+.-]{1,31}:[^\s<>]*>)/gi, "\\<");
 }

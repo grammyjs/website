@@ -10,16 +10,23 @@ Deno.test("escapes every placeholder in prose", () => {
   );
 });
 
-Deno.test("prevents autolinking URLs with placeholders", () => {
+Deno.test("links URLs with placeholders", () => {
   equal(
     escapeAngleBrackets(
       "via the link https://api.telegram.org/file/bot<token>/<file_path>, where <file_path> is taken",
     ),
-    "via the link https\\://api.telegram.org/file/bot\\<token>/\\<file_path>, where \\<file_path> is taken",
+    "via the link [https://api.telegram.org/file/bot\\<token>/\\<file_path>](https://api.telegram.org/file/bot%3Ctoken%3E/%3Cfile_path%3E), where \\<file_path> is taken",
   );
   equal(
+    escapeAngleBrackets("pressing the link https://t.me/botinvite/<name>."),
+    "pressing the link [https://t.me/botinvite/\\<name>](https://t.me/botinvite/%3Cname%3E).",
+  );
+});
+
+Deno.test("does not link URLs that linkify ignores", () => {
+  equal(
     escapeAngleBrackets("Links tg://user?id=<user_id> can be used"),
-    "Links tg\\://user?id=\\<user_id> can be used",
+    "Links tg://user?id=\\<user_id> can be used",
   );
 });
 
