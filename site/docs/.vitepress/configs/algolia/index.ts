@@ -13,7 +13,6 @@ export const algolia: DefaultTheme.Config["search"] = {
     },
     locales: {
       ...locale.searchEn,
-      ...locale.searchEs,
       ...locale.searchId,
       ...locale.searchUk,
       ...locale.searchZh,
