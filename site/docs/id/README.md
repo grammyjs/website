@@ -102,8 +102,8 @@ Berhasil! :tada:
 
 <div style="font-size: 0.75rem; display: flex; justify-content: center;">
 
-© 2021-2026 &middot; grammY mendukung API Bot Telegram versi 10.2 yang [dirilis](https://core.telegram.org/bots/api#july-14-2026) pada tanggal 14 Juli 2026.
-(Fitur yang disorot: Pesan Tersembunyi)
+© 2021-2026 &middot; grammY mendukung API Bot Telegram versi 10.5 yang [dirilis](https://core.telegram.org/bots/api#november-22-2026) pada tanggal 22 November 2026.
+(Fitur yang disorot: Pengaturan Bot)
 
 </div>
 </footer>

@@ -15,7 +15,7 @@ next: false
 > 本节将介绍如何做到这一点。
 > 如果你已经有了一台可用的 VPS，请跳至 [下一节](#启动-bot)。
 
-在本指南中，我们将使用 [Hostinger](https://hostinger.com) 的服务。
+在本指南中，我们将使用 [Hostinger](https://www.hostinger.com/hk/vps-hosting) 的服务。
 
 > 你可以自由选择服务提供商。
 > 所有提供商都提供相同的服务，因此你在本文的技术部分不会遇到任何问题。
@@ -203,7 +203,7 @@ systemd 是一个功能强大的服务管理器，已预装在许多 Linux 发�
    - `WantedBy=multi-user.target` --- 定义了服务启动时的系统状态。
      `multi-user.target` --- 是服务器的典型值。
 
-   > 有关单元文件的更多信息，请阅读 [这里](https://docs.redhat.com/zh-cn/documentation/red_hat_enterprise_linux/9/html/using_systemd_unit_files_to_customize_and_optimize_your_system/assembly_working-with-systemd-unit-files_working-with-systemd)。
+   > 有关单元文件的更多信息，请阅读 [这里](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html)。
 
 4. 每次编辑服务时，都要重新加载 systemd：
 
@@ -381,7 +381,7 @@ Deno.serve(async (req) => {
 要将基于 webhook 运行的 bot 与外部世界连接起来，你需要购买一个域名。
 我们将再次用 Hostinger 解释这一点，但还有许多其他服务，而且它们的工作原理都类似。
 
-跳转到 [域名搜索页面](https://www.hostinger.com/domain-name-search)。
+跳转到 [域名搜索页面](https://www.hostinger.com/domains)。
 在文本输入框中输入 `<name>.<zone>` 形式的域名。
 例如，`example.com`。
 

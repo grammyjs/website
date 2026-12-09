@@ -15,7 +15,7 @@ Virtual Private Server, atau biasa dikenal dengan VPS, adalah sebuah perangkat v
 > Langkah-langkahnya akan dijelaskan di bagian ini.
 > Jika kamu sudah memiliki sebuah VPS, silahkan lanjut ke [bagian selanjutnya](#memulai-bot).
 
-Di panduan ini, kita akan memanfaatkan layanan dari [Hostinger](https://hostinger.com).
+Di panduan ini, kita akan memanfaatkan layanan dari [Hostinger](https://www.hostinger.com/id/hosting-vps).
 
 > Kamu bebas memilih provider yang kamu mau.
 > Karena semua provider menyediakan layanan yang serupa, seharusnya kamu tidak akan menemui masalah selama mengikuti panduan ini.
@@ -203,7 +203,7 @@ systemd merupakan pengelola service yang terinstal secara bawaan di mayoritas di
    - `WantedBy=multi-user.target` --- menentukan pada tahap sistem (system state) apa service mesti dijalankan.
      `multi-user.target` --- salah satu tahap sistem yang umum digunakan di sebuah server.
 
-   > Untuk informasi lebih lanjut mengenai file unit, silahkan baca [dokumentasi ini](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/using_systemd_unit_files_to_customize_and_optimize_your_system/assembly_working-with-systemd-unit-files_working-with-systemd).
+   > Untuk informasi lebih lanjut mengenai file unit, silahkan baca [dokumentasi ini](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html).
 
 4. Muat ulang systemd setiap kali kamu mengedit service terkait.
 
@@ -381,7 +381,7 @@ Deno.serve(async (req) => {
 Untuk menyambungkan bot yang berjalan dengan webhook ke dunia luar, kamu perlu membeli sebuah domain.
 Kami sekali lagi akan menggunakan Hostinger sebagai contoh, meski begitu terdapat banyak sekali provider di luar sana yang menawarkan layanan yang serupa.
 
-Pergi ke [halaman pencarian nama domain](https://www.hostinger.com/domain-name-search).
+Pergi ke [halaman pencarian nama domain](https://www.hostinger.com/domains).
 Di kolom isian teks, masukkan nama domain yang diinginkan dengan format `<nama>.<zona>`.
 Contohnya, `example.com`.
 

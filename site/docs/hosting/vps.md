@@ -15,7 +15,7 @@ A virtual private server, mostly known as VPS, is a virtual machine running in t
 > This section will explain how to do that.
 > If you already have a VPS to work on, skip to the [next section](#starting-the-bot).
 
-In this guide, we will use the services of [Hostinger](https://hostinger.com).
+In this guide, we will use the services of [Hostinger](https://www.hostinger.com/vps-hosting).
 
 > You are free to choose the provider of your choice.
 > All providers provide the same services, so you won't have any problems with the technical part of this article.
@@ -203,7 +203,7 @@ systemd is a powerful service manager which is pre-installed on many Linux distr
    - `WantedBy=multi-user.target` --- defines the system state in which the service should be launched.
      `multi-user.target` --- is a typical value for servers.
 
-   > For more information on the unit files, read [this](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/using_systemd_unit_files_to_customize_and_optimize_your_system/assembly_working-with-systemd-unit-files_working-with-systemd).
+   > For more information on the unit files, read [this](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html).
 
 4. Reload systemd whenever you edit the service:
 
@@ -381,7 +381,7 @@ Deno.serve(async (req) => {
 To connect a bot running on webhooks to the outside world, you need to purchase a domain.
 We are going to explain this with Hostinger again, but there are many other services, too, and they all work similarly.
 
-Go to the [domain name search page](https://www.hostinger.com/domain-name-search).
+Go to the [domain name search page](https://www.hostinger.com/domains).
 In the text input field, enter a domain name of the form `<name>.<zone>`.
 For example, `example.com`.
 
