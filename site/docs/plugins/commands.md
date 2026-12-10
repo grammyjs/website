@@ -105,7 +105,7 @@ Here's how to do that with the commands plugin:
 type MyContext = CommandsFlavor<Context>;
 
 // Use the new context to instantiate your bot
-const bot = new Bot<MyContext>(""); // <-- put your bot token between the "" (https://t.me/BotFather)
+const bot = new Bot<MyContext>("<YOUR_BOT_TOKEN>"); // check https://t.me/BotFather
 
 // Register the context shortcut
 bot.use(commands());
@@ -140,7 +140,7 @@ await loggedOutCommands.setCommands(bot);
 ```
 
 ```js [JavaScript]
-const bot = new Bot(""); // <-- put your bot token between the "" (https://t.me/BotFather)
+const bot = new Bot("<YOUR_BOT_TOKEN>"); // check https://t.me/BotFather
 
 // Register the context shortcut
 bot.use(commands());
@@ -180,6 +180,7 @@ This way, when a user calls `/login`, they'll have their command list changed to
 Neat, right?
 
 ::: danger Command Name Restrictions
+
 As stated in the [Telegram Bot API documentation](https://core.telegram.org/bots/api#botcommand), command names must consist of:
 
 1. Between 1 and 32 characters.
@@ -187,6 +188,7 @@ As stated in the [Telegram Bot API documentation](https://core.telegram.org/bots
 
 Therefore, calling `setCommands` or `setMyCommands` with invalid command names will throw an exception.
 Commands that don't follow these rules can still be registered and handled, but won't appear in the user command menu.
+
 :::
 
 **Be aware** that `setCommands` and `setMyCommands` only affect the commands displayed in the user's commands menu, and not the actual access to them.
@@ -221,7 +223,7 @@ import { devCommands } from "./commands/admin.ts";
 import { userCommands } from "./commands/users/group.ts";
 import type { MyContext } from "./types.ts";
 
-export const bot = new Bot<MyContext>(""); // <-- put your bot token between the "" (https://t.me/BotFather)
+export const bot = new Bot<MyContext>("<YOUR_BOT_TOKEN>"); // check https://t.me/BotFather
 
 bot.use(commands());
 
@@ -466,6 +468,112 @@ function addLocalizations(command: Command) {
 myCommands.commands.forEach(addLocalizations);
 ```
 
+## Ephemeral Commands
+
+Now that you have gotten used to the ins and outs of the Command Menu, it is just
+the right time to learn about Ephemeral Commands.
+
+Since Telegram Bot API 10.2, bots can now send private responses directly inside
+group chats, those are called
+[Ephemeral Messages](https://core.telegram.org/bots/features#ephemeral-messages).
+As a paired feature, there were the new born Ephemeral Commands. This are
+special commands in which the invocation message stays invisible to the other
+group members. The Telegram client also highlights them with a special icon in
+the command menu.
+
+You can tag a command as ephemeral by using the `.ephemeral()` method. However, Ephemeral Commands are strictly about the invisible invocation of that command, the "receiving end" from our point of view. It is up to your handler logic to define however you want to respond to that message:
+
+```ts
+myCommands
+  .command("invisible", "Boo something")
+  .ephemeral()
+  .addToScope(
+    { type: "all_group_chats" },
+    (ctx) => {/** Do something ephemerally triggered */},
+  );
+// Update the Command Menu with the "invisible" command shown as ephemeral
+await myCommands.setCommands(bot);
+```
+
+### Strictly Ephemeral Commands
+
+By default, `.ephemeral()` enables strict mode, so the handler runs only when Telegram delivers the invocation as an ephemeral command. To accept normal invocations too, use `.ephemeral({ strict: false })`.
+
+An ephemeral command may be sent as a normal command if the user types it manually and their Telegram client does not recognize it as a registered ephemeral command. This can happen with outdated clients or a cached command list that either does not include the command or does not mark it as ephemeral.
+### Ephemeral Responses
+
+However, since most of the time you'll also want to respond _ephemerally_ to Ephemeral Commands, we'll take a look at that. See [Reply Targets and Conditions](https://core.telegram.org/bots/api#ephemeral-messages-and-commands) section first.
+
+To send an Ephemeral Message you'll need to specify the target with `receiver_user_id`, since Bot API 10.3 it is inside `ephemeral_message_parameters`. In this case we'll reply to the user which called our `/whisp_n_shout` command:
+
+```ts
+myCommands
+  .command("whisp_n_shout", "Reply with an ephemeral and a normal message")
+  .ephemeral()
+  .addToScope(
+    { type: "all_group_chats" },
+    async (ctx) => {
+      await ctx.reply("This is only visible to you", {
+        ephemeral_message_parameters: { receiver_user_id: ctx.from.id },
+      });
+      await ctx.reply("This is be visible to everyone in the group chat");
+    },
+  );
+```
+
+At first it looks alright, but the first reply, which is an ephemeral one, will fail if your bot has no admin rights in the chat you're trying to reply in.
+
+Bots may send ephemeral messages in chats where they aren’t admins only if the message is sent within 15 seconds of the user interaction and includes the `ephemeral_message_id` field. Client will show the "replied to message" UI.
+
+```ts
+myCommands
+  .command("whisper", "Replies with a message only you can see")
+  .ephemeral()
+  .addToScope(
+    { type: "all_group_chats" },
+    (ctx) =>
+      ctx.reply("This is only visible to you", {
+        ephemeral_message_parameters: { receiver_user_id: ctx.from.id },
+        reply_parameters: {
+          ephemeral_message_id: ctx.msg.ephemeral_message_id,
+        },
+      }),
+  );
+```
+
+Since your bot may have admin rights in one chat but not another, you can try sending the plain ephemeral reply first, and fall back to replying to the ephemeral command only if that fails.
+
+```ts
+myCommands
+  .command("whisper", "Replies with a message only you can see")
+  .ephemeral()
+  .addToScope(
+    { type: "all_group_chats" },
+    async (ctx) => {
+      const text = "This is only visible to you";
+      const ephemeral_message_parameters = { receiver_user_id: ctx.from.id };
+      await ctx.reply(text, { ephemeral_message_parameters })
+        // Not an admin here: reply to the ephemeral command instead.
+        .catch(() =>
+          ctx.reply(text, {
+            ephemeral_message_parameters,
+            reply_parameters: {
+              ephemeral_message_id: ctx.msg.ephemeral_message_id,
+            },
+          })
+        );
+    },
+  );
+```
+
+If the bot is an admin, this takes a single API call; otherwise it takes two. Keep in mind that the fallback must still be sent within the 15-second window, and that Ephemeral Messages are not guaranteed to be delivered, regardless of the bot's admin status in that chat.
+
+::: danger
+
+Double check [Reply Targets and Conditions](https://core.telegram.org/bots/api#ephemeral-messages-and-commands) in regards of the volatile nature of sending Ephemeral Messages.
+
+:::
+
 ## Finding the Nearest Command
 
 Telegram autocompletes registered commands while typing.
@@ -483,7 +591,7 @@ Plus, it's easy to use.
 type MyContext = Context & CommandsFlavor;
 
 // Use the new context to instantiate your bot
-const bot = new Bot<MyContext>(""); // <-- put your bot token between the "" (https://t.me/BotFather)
+const bot = new Bot<MyContext>("<YOUR_BOT_TOKEN>"); // check https://t.me/BotFather
 const myCommands = new CommandGroup<MyContext>();
 
 // ... Register the commands
@@ -506,7 +614,7 @@ bot
 ```
 
 ```js [JavaScript]
-const bot = new Bot(""); // <-- put your bot token between the "" (https://t.me/BotFather)
+const bot = new Bot("<YOUR_BOT_TOKEN>"); // check https://t.me/BotFather
 const myCommands = new CommandGroup();
 
 // ... Register the commands
@@ -608,9 +716,9 @@ That is made possible by the `prefix` option, which will tell the commands plugi
 
 If you ever need to retrieve `botCommand` entities from an update and need them to be hydrated with the custom prefix you have registered, there is a method specifically tailored for that, called `ctx.getCommandEntities(yourCommands)`, which returns the same interface as `ctx.entities('bot_command')`
 
-::: danger
+::: warning
 
-Commands with custom prefixes cannot be shown in the Commands Menu.
+Commands with custom prefixes cannot be registered in the Commands Menu, and are therefore incompatible with [Ephemeral Commands](#ephemeral-commands).
 
 :::
 
@@ -636,6 +744,12 @@ myCommands
 ```
 
 This command handler will trigger on `/delete_me` the same as on `/delete_you`, and it will reply `Deleting me` in the first case and `Deleting you` in the second, but will not trigger on `/delete_` nor `/delete_123xyz`, passing through as if it wasn't there.
+
+::: warning
+
+Due to the nature of RegExp Commands, they cannot be registered in the Commands Menu and are therefore incompatible with [Ephemeral Commands](#ephemeral-commands).
+
+:::
 
 ## Plugin Summary
 
