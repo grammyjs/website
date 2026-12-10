@@ -125,7 +125,7 @@ const channel = await emu.seed.channel({ title: "News", bots: [bot] });
 
 `emu.mount(bot, factory)` 是你真实的 grammY `Bot` 与模拟器对接的唯一入口。
 工厂函数会接收由模拟器签发的 `token` 和 `apiRoot`；你只需构造 `Bot`、注册其处理程序并将其返回即可。
-该辅助方法会调用 `bot.init()`，在后台启动长轮询，并在轮询准备好接收流量后开始解析。
+该辅助方法会调用 `bot.init()`，在后台启动长轮询，并在轮询准备好接收流量后完成。
 
 ```ts
 const mounted = await emu.mount(bot, (token, apiRoot) => {
@@ -247,11 +247,11 @@ await expect(answer).toHaveAnsweredCallback();
 
 继承自 [`@serejke/telegram-emulator`](https://github.com/serejke/telegram-emulator/tree/main/packages/telegram-emulator)：
 
-- **收取消息**：带 `offset` 确认的 `getUpdates`、长轮询接管 409 错误、带 `secret_token` 和 5xx 重试的 `setWebhook`、`deleteWebhook`、`getWebhookInfo`。
-- **发送消息**：`sendMessage`、`sendPhoto`、`sendDocument`、`sendVideo`、`sendAudio`、`sendVoice`、`sendAnimation`、`sendSticker`、`editMessageText`、`editMessageReplyMarkup`、`deleteMessage`、`sendChatAction`。
+- **投递**：带 `offset` 确认的 `getUpdates`、长轮询接管 409 错误、带 `secret_token` 和 5xx 重试的 `setWebhook`、`deleteWebhook`、`getWebhookInfo`。
+- **消息**：`sendMessage`、`sendPhoto`、`sendDocument`、`sendVideo`、`sendAudio`、`sendVoice`、`sendAnimation`、`sendSticker`、`editMessageText`、`editMessageReplyMarkup`、`deleteMessage`、`sendChatAction`。
 - **解析模式**：MarkdownV2、HTML 以及传统 Markdown，支持 UTF-16 实体偏移量，以及在出现未转义保留字符时返回真实 Telegram 风格的报错文案。
 - **回调与内联键盘**：`answerCallbackQuery` 往返支持 `text` / `show_alert` / `url` / `cache_time`。
-- **消息反应**：`setMessageReaction`，支持按用户和匿名聚合计数。
+- **消息反应**：`setMessageReaction`，支持按用户以及匿名聚合计数。
 - **聊天类型**：私聊、群组、超级群组（含论坛话题和 `message_thread_id`）、频道（含 `channel_post` 和 `edited_channel_post`）。
 - **论坛话题**：创建、编辑、关闭、重新打开、删除。
 - **隐私模式**：群组会丢弃裸 `/cmd` 命令；`@bot_username` 和 `/cmd@bot_username` 则会放行通过。
