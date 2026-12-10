@@ -537,7 +537,7 @@ myCommands
           reply_parameters: {
             ephemeral_message_id: ctx.msg.ephemeral_message_id,
           }
-      });
+      }),
   );
 ```
 
