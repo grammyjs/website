@@ -470,7 +470,7 @@ myCommands.commands.forEach(addLocalizations);
 
 ## Ephemeral Commands
 
-Now that you have got used to the ins and outs of the Command Menu, it is just
+Now that you have gotten used to the ins and outs of the Command Menu, it is just
 the right time to learn about Ephemeral Commands.
 
 Since Telegram Bot API 10.2, bots can now send private responses directly inside
@@ -495,19 +495,12 @@ myCommands
 await myCommands.setCommands(bot);
 ```
 
-### Strictly Ephemeral: The Story of an Edge Case
+### Strictly Ephemeral Commands
 
-By default, a command registered as ephemeral will only be triggered if the incoming command message was indeed ephemeral. _"What?"_ —would you ask. Seems obvious, but, there is an edge case.
+By default, `.ephemeral()` enables strict mode, so the handler runs only when Telegram delivers the invocation as an ephemeral command. To accept normal invocations too, use `.ephemeral({ strict: false })`.
 
-We internally register Ephemeral Commands as `strict`. This means that, if the user manually types the command, for example, `/invisible@your_bot`, and their client does not recognize it as an Ephemeral Command, the message _can_ be sent as a normal message, a normal command. In this case, by default, we'll ignore that command call.
-
-_"Why that could happen?"_ —I hear you saying… If the user client is old or working with an outdated (likely cached) Command Menu in which our command was not marked as ephemeral, their client can send it as normal command.
-
-You can deactivate this at registration time with `.ephemeral({ strict : false })`. Which makes the command to trigger even if the command call wasn't properly _ephemerically_ sent.
-
+An ephemeral command may be sent as a normal command if the user types it manually and their Telegram client does not recognize it as a registered ephemeral command. This can happen with outdated clients or a cached command list that either does not include the command or does not mark it as ephemeral.
 ### Ephemeral Responses
-
-That is where the receiving end of Ephemeral Commands stops.
 
 However, since most of the time you'll also want to respond _ephemerally_ to Ephemeral Commands, we'll take a look at that. See [Reply Targets and Conditions](https://core.telegram.org/bots/api#ephemeral-messages-and-commands) section first.
 
@@ -530,7 +523,7 @@ myCommands
 
 At first it looks alright, but the first reply, which is an ephemeral one, will fail if your bot has no admin rights in the chat you're trying to reply in.
 
-Being that case, you'll need to specify to which ephemeral message the bot is exactly replying. This will trigger the "reply" client UI.
+Bots may send ephemeral messages in chats where they aren’t admins only if the message is sent within 15 seconds of the user interaction and includes the ephemeral_message_id field. Client will show the "replied to message" UI.
 
 ```ts
 myCommands
@@ -562,7 +555,7 @@ myCommands
         botMember.status,
       );
 
-      ctx.reply("This is only visible to you", {
+      await ctx.reply("This is only visible to you", {
         receiver_user_id: ctx.from.id,
         ...(!isBotChatAdmin
           ? {
@@ -576,7 +569,7 @@ myCommands
   );
 ```
 
-That will make the ephemeral reply to happen, at least on our end, since Ephemeral Message are not guaranteed to be delivered, on both chats, the ones were the bot is and not is admin. Besides not forcing to reply with the client reply UI. The downside being having an api call each time that command is called.
+That will ensure the message gets sent, but keep in mind that Ephemeral Message are not guaranteed to be delivered, regardless of the bot's admin status on that chat. The downside of checking for bot membership is an extra api call each time the command is called.
 
 ::: danger
 
