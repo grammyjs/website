@@ -504,7 +504,7 @@ An ephemeral command may be sent as a normal command if the user types it manual
 
 However, since most of the time you'll also want to respond _ephemerally_ to Ephemeral Commands, we'll take a look at that. See [Reply Targets and Conditions](https://core.telegram.org/bots/api#ephemeral-messages-and-commands) section first.
 
-To send an Ephemeral Message you'll need to specify the target with `receiver_user_id`. In this case we'll reply to the user which called our `/whisp_n_shout` command:
+To send an Ephemeral Message you'll need to specify the target with `receiver_user_id`, since Bot API 10.3 it is inside `ephemeral_message_parameters`. In this case we'll reply to the user which called our `/whisp_n_shout` command:
 
 ```ts
 myCommands
@@ -514,7 +514,7 @@ myCommands
     { type: "all_group_chats" },
     async (ctx) => {
       await ctx.reply("This is only visible to you", {
-        receiver_user_id: ctx.from.id,
+        ephemeral_message_parameters: { receiver_user_id: ctx.from.id },
       });
       await ctx.reply("This is be visible to everyone in the group chat");
     },
@@ -523,7 +523,7 @@ myCommands
 
 At first it looks alright, but the first reply, which is an ephemeral one, will fail if your bot has no admin rights in the chat you're trying to reply in.
 
-Bots may send ephemeral messages in chats where they aren’t admins only if the message is sent within 15 seconds of the user interaction and includes the ephemeral_message_id field. Client will show the "replied to message" UI.
+Bots may send ephemeral messages in chats where they aren’t admins only if the message is sent within 15 seconds of the user interaction and includes the `ephemeral_message_id` field. Client will show the "replied to message" UI.
 
 ```ts
 myCommands
@@ -531,17 +531,17 @@ myCommands
   .ephemeral()
   .addToScope(
     { type: "all_group_chats" },
-    (ctx ) =>
+    (ctx) =>
       ctx.reply("This is only visible to you", {
-        receiver_user_id: ctx.from.id,
-          reply_parameters: {
-            ephemeral_message_id: ctx.msg.ephemeral_message_id,
-          }
+        ephemeral_message_parameters: { receiver_user_id: ctx.from.id },
+        reply_parameters: {
+          ephemeral_message_id: ctx.msg.ephemeral_message_id,
+        },
       }),
   );
 ```
 
-Since your bot may have admin rights in one chat but not another, just to give you an idea, you could add a chat-specific check.
+Since your bot may have admin rights in one chat but not another, you can try sending the plain ephemeral reply first, and fall back to replying to the ephemeral command only if that fails.
 
 ```ts
 myCommands
@@ -550,26 +550,23 @@ myCommands
   .addToScope(
     { type: "all_group_chats" },
     async (ctx) => {
-      const botMember = await ctx.api.getChatMember(ctx.chat.id, ctx.me.id);
-      const isBotChatAdmin = ["administrator", "creator"].includes(
-        botMember.status,
-      );
-
-      await ctx.reply("This is only visible to you", {
-        receiver_user_id: ctx.from.id,
-        ...(!isBotChatAdmin
-          ? {
+      const text = "This is only visible to you";
+      const ephemeral_message_parameters = { receiver_user_id: ctx.from.id };
+      await ctx.reply(text, { ephemeral_message_parameters })
+        // Not an admin here: reply to the ephemeral command instead.
+        .catch(() =>
+          ctx.reply(text, {
+            ephemeral_message_parameters,
             reply_parameters: {
               ephemeral_message_id: ctx.msg.ephemeral_message_id,
             },
-          }
-          : {}),
-      });
+          })
+        );
     },
   );
 ```
 
-That will ensure the message gets sent, but keep in mind that Ephemeral Message are not guaranteed to be delivered, regardless of the bot's admin status on that chat. The downside of checking for bot membership is an extra api call each time the command is called.
+If the bot is an admin, this takes a single API call; otherwise it takes two. Keep in mind that the fallback must still be sent within the 15-second window, and that Ephemeral Messages are not guaranteed to be delivered, regardless of the bot's admin status in that chat.
 
 ::: danger
 
