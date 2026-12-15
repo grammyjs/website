@@ -841,13 +841,13 @@ const enhanced = enhanceStorage({
     2: addIsFavoriteFlagToPets,
     3: addUserSettings,
     10: extendUserSettings,
-    10.1: fixUserSettings,
-    11: compressData,
+    11: fixUserSettings,
+    12: compressData,
   },
 });
 ```
 
-You can pick any JavaScript numbers as versions.
+Versions must be integers.
 No matter how far the session data for a chat has evolved, as soon as it is read, it will be migrated through the versions until it uses the most recent structure.
 
 ### Types for Storage Enhancements
