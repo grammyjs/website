@@ -35,7 +35,7 @@ jobs:
                   fi
               done
               exit 0
-          if
+          fi
 
           echo "The pull request must at least have one of the following labels: ready for translation, time-sensitive, not translatable"
           exit 1
