@@ -5,6 +5,10 @@ next: false
 
 # Paymos Crypto Payments (`grammy-paymos`)
 
+::: warning Telegram Stars Policy for Digital Goods and Services
+Digital goods and services sold through Telegram bots or Mini Apps must be paid for exclusively using **Telegram Stars**, even when checkout takes place on an external website. For purchases initiated through Telegram, Paymos should therefore only be used for **physical goods and services**. See [Telegram's official FAQ on this requirement](https://core.telegram.org/bots/payments-stars#q-can-i-accept-payment-in-cryptocurrency-instead-of-telegram-stars).
+:::
+
 This third-party plugin integrates [Paymos](https://paymos.io/) crypto payments into your grammY Telegram bot with zero runtime dependencies.
 It attaches a `ctx.paymos` context flavor for creating and managing crypto invoices, Payment Channels, refunds, and balances, builds validated Hosted Checkout inline keyboards, and includes a constant-time HMAC-SHA256 webhook handler for notifying Telegram chats on payment events.
 
