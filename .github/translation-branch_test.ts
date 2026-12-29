@@ -17,7 +17,8 @@ const OTHER = "7".repeat(40);
 const PAGE = "site/docs/plugins/uz.md";
 const MENU = "site/docs/.vitepress/configs/locales/en.ts";
 const FOOTER = '    {\n      text: "[Submit your PR!]",\n';
-const ITEM = '    {\n      text: "Uzbek Helpers",\n      link: "/plugins/uz",\n    },\n';
+const ITEM =
+  '    {\n      text: "Uzbek Helpers",\n      link: "/plugins/uz",\n    },\n';
 
 const json = (value: unknown, status = 200) => {
   return Response.json(value, { status });
@@ -140,7 +141,10 @@ function fixture() {
 
     calls.push(key);
 
-    const response = state.intercept(key, calls.filter((v) => v === key).length);
+    const response = state.intercept(
+      key,
+      calls.filter((v) => v === key).length,
+    );
 
     if (response) return response;
 
@@ -215,7 +219,8 @@ function fixture() {
     throw new Error(`Unexpected request ${key}`);
   }
 
-  const send: typeof fetch = (input, init) => Promise.resolve(route(input, init));
+  const send: typeof fetch = (input, init) =>
+    Promise.resolve(route(input, init));
 
   return state;
 }
@@ -230,7 +235,10 @@ Deno.test("approved external plugin page and literal navigation entry produce on
   equal(f.tip, SNAPSHOT);
   equal(f.creations, 1);
 
-  match(f.comments[0], /github\.com\/grammyjs\/website\/tree\/feat\/translations-pr-1347/);
+  match(
+    f.comments[0],
+    /github\.com\/grammyjs\/website\/tree\/feat\/translations-pr-1347/,
+  );
   match(f.comments[0], /compare\/main\.\.\.feat\/translations-pr-1347/);
   match(f.comments[0], /labels=ready\+for\+translation/);
   match(f.comments[0], /ready for translation/);
@@ -316,19 +324,39 @@ const rejected: [string, (fixture: Fixture) => void, RegExp][] = [
   ["conflict", (f) => (f.pull.mergeable = false), /conflict/],
   ["pending test merge", (f) => (f.pull.mergeable = null), /computing/],
   ["missing approval", (f) => f.reviews.pop(), /Approve/],
-  ["missing approval time", (f) => Reflect.deleteProperty(f.approval, "submitted_at"), /Approve/],
+  [
+    "missing approval time",
+    (f) => Reflect.deleteProperty(f.approval, "submitted_at"),
+    /Approve/,
+  ],
   ["possibly paginated reviews", (f) => (f.reviews.length = 100), /Too many/],
-  ["different approver", (f) => (f.approval.user = { ...USER, id: 12 }), /Approve/],
+  [
+    "different approver",
+    (f) => (f.approval.user = { ...USER, id: 12 }),
+    /Approve/,
+  ],
   ["dismissal", (f) => (f.approval.state = "DISMISSED"), /Approve/],
   [
     "changes requested",
     (f) => f.reviews.push({ ...f.approval, state: "CHANGES_REQUESTED" }),
     /Approve/,
   ],
-  ["approval after command", (f) => (f.approval.submitted_at = "2026-12-30"), /Approve/],
+  [
+    "approval after command",
+    (f) => (f.approval.submitted_at = "2026-12-30"),
+    /Approve/,
+  ],
   ["push while queued", (f) => (f.pull.head.sha = OTHER), /Approve/],
-  ["stale test merge", (f) => (f.commits.get(MERGE)!.parents[1].sha = OTHER), /stale/],
-  ["workflow", (f) => f.entries.push(f.file(".github/workflows/pwn.yml")), /regular/],
+  [
+    "stale test merge",
+    (f) => (f.commits.get(MERGE)!.parents[1].sha = OTHER),
+    /stale/,
+  ],
+  [
+    "workflow",
+    (f) => f.entries.push(f.file(".github/workflows/pwn.yml")),
+    /regular/,
+  ],
   ["removed check", (f) => f.entries.splice(1, 1), /regular/],
   [
     "unreviewed upstream automation",
@@ -340,15 +368,31 @@ const rejected: [string, (fixture: Fixture) => void, RegExp][] = [
     },
     /upstream workflow/,
   ],
-  ["dependency change", (f) => f.entries.push(f.file("site/deno.lock")), /regular/],
-  ["build script", (f) => f.entries.push(f.file("site/api/api_gen.tsx")), /regular/],
+  [
+    "dependency change",
+    (f) => f.entries.push(f.file("site/deno.lock")),
+    /regular/,
+  ],
+  [
+    "build script",
+    (f) => f.entries.push(f.file("site/api/api_gen.tsx")),
+    /regular/,
+  ],
   ["executable mode", (f) => (f.entries[3].mode = "100755"), /regular/],
   ["symlink", (f) => (f.entries[3].mode = "120000"), /regular/],
   ["submodule", (f) => (f.entries[3].type = "commit"), /regular/],
   ["oversized page", (f) => (f.entries[3].size = 300000), /size/],
-  ["missing file size", (f) => Reflect.deleteProperty(f.entries[3], "size"), /size/],
+  [
+    "missing file size",
+    (f) => Reflect.deleteProperty(f.entries[3], "size"),
+    /size/,
+  ],
   ["duplicate path", (f) => f.entries.push(f.file(PAGE)), /Invalid GitHub/],
-  ["binary content", (f) => (f.entries[3] = f.file(PAGE, "data\0")), /Invalid GitHub/],
+  [
+    "binary content",
+    (f) => (f.entries[3] = f.file(PAGE, "data\0")),
+    /Invalid GitHub/,
+  ],
   [
     "config injection",
     (f) => (f.entries[2] = f.file(MENU, ITEM + FOOTER + "run()")),
@@ -359,7 +403,11 @@ const rejected: [string, (fixture: Fixture) => void, RegExp][] = [
     (f) => (f.entries[3] = f.file(PAGE, "<script setup>run()</script>")),
     /active Markdown/,
   ],
-  ["template", (f) => (f.entries[3] = f.file(PAGE, "{{ run() }}")), /active Markdown/],
+  [
+    "template",
+    (f) => (f.entries[3] = f.file(PAGE, "{{ run() }}")),
+    /active Markdown/,
+  ],
   [
     "include",
     (f) => (f.entries[3] = f.file(PAGE, "<!--@include: ../../secret-->")),
@@ -390,7 +438,10 @@ Deno.test("concurrent commands never overwrite a ref", async () => {
 
   equal(f.creations, 1);
   equal(f.calls.filter((call) => call === "POST git/refs").length, 2);
-  equal(f.comments.filter((body) => body.includes("Already prepared")).length, 1);
+  equal(
+    f.comments.filter((body) => body.includes("Already prepared")).length,
+    1,
+  );
 });
 
 Deno.test("v1 must use the same build and check workflows as the trusted default", async () => {
@@ -483,22 +534,27 @@ Deno.test("post-create race warns with the pinned SHA and keeps the ref", async 
 });
 
 Deno.test("deleted branch, incomplete tree, changed base or revoked permissions fail closed", async () => {
-  for (const [route, attempt, data, status] of [
-    ["GET fork/git/ref/heads/user/docs", 1, {}, 404],
-    [
-      `GET git/trees/${AFTER}?recursive=1`,
-      1,
-      {
-        sha: AFTER,
-        truncated: true,
-        tree: [],
-      },
-      200,
-    ],
-    ["GET git/ref/heads/main", 1, ref("heads/main", OTHER), 200],
-    ["GET collaborators/reviewer/permission", 2, { user: USER, permission: "read" }, 200],
-    [`GET ${PR}/reviews?per_page=100`, 2, [], 200],
-  ] as const) {
+  for (
+    const [route, attempt, data, status] of [
+      ["GET fork/git/ref/heads/user/docs", 1, {}, 404],
+      [
+        `GET git/trees/${AFTER}?recursive=1`,
+        1,
+        {
+          sha: AFTER,
+          truncated: true,
+          tree: [],
+        },
+        200,
+      ],
+      ["GET git/ref/heads/main", 1, ref("heads/main", OTHER), 200],
+      ["GET collaborators/reviewer/permission", 2, {
+        user: USER,
+        permission: "read",
+      }, 200],
+      [`GET ${PR}/reviews?per_page=100`, 2, [], 200],
+    ] as const
+  ) {
     const f = fixture();
 
     f.intercept = (key, n) => {

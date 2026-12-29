@@ -45,7 +45,11 @@ function sha(value: string) {
 }
 
 function github(token: string, send: typeof fetch) {
-  return async function request<T>(path: string, body?: object, repo = UPSTREAM): Promise<T> {
+  return async function request<T>(
+    path: string,
+    body?: object,
+    repo = UPSTREAM,
+  ): Promise<T> {
     const headers = new Headers({
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2026-03-10",
@@ -56,13 +60,16 @@ function github(token: string, send: typeof fetch) {
       headers.set("Authorization", `Bearer ${token}`);
     }
 
-    const response = await send(`https://api.github.com/repos/${repo}/${path}`, {
-      method: body ? "POST" : "GET",
-      headers,
-      body: body && JSON.stringify(body),
-      redirect: "error",
-      signal: AbortSignal.timeout(15_000),
-    });
+    const response = await send(
+      `https://api.github.com/repos/${repo}/${path}`,
+      {
+        method: body ? "POST" : "GET",
+        headers,
+        body: body && JSON.stringify(body),
+        redirect: "error",
+        signal: AbortSignal.timeout(15_000),
+      },
+    );
 
     if (response.status !== (body ? 201 : 200)) {
       await response.body?.cancel();
@@ -83,11 +90,14 @@ async function authorized(api: Api, user: CommentEvent["comment"]["user"]) {
     `collaborators/${user.login}/permission`,
   );
 
-  return grant.user?.id === user.id && ["admin", "maintain", "write"].includes(grant.permission);
+  return grant.user?.id === user.id &&
+    ["admin", "maintain", "write"].includes(grant.permission);
 }
 
 async function requireApproval(api: Api, event: CommentEvent, head: string) {
-  const reviews = await api<Review[]>(`pulls/${event.issue.number}/reviews?per_page=100`);
+  const reviews = await api<Review[]>(
+    `pulls/${event.issue.number}/reviews?per_page=100`,
+  );
 
   check(
     Array.isArray(reviews) && reviews.length < 100,
@@ -95,7 +105,8 @@ async function requireApproval(api: Api, event: CommentEvent, head: string) {
   );
 
   const last = reviews.findLast(
-    (review) => review.user?.id === event.sender.id && review.state !== "COMMENTED",
+    (review) =>
+      review.user?.id === event.sender.id && review.state !== "COMMENTED",
   );
 
   check(
@@ -176,7 +187,10 @@ async function readPull(api: Api, event: CommentEvent) {
     "Resolve the merge conflict on the source PR and review it again.",
   );
 
-  check(pull.mergeable === true, "GitHub is computing the test merge. Retry in a moment.");
+  check(
+    pull.mergeable === true,
+    "GitHub is computing the test merge. Retry in a moment.",
+  );
 
   return pull;
 }
@@ -192,10 +206,13 @@ async function commit(api: Api, id: string) {
 }
 
 async function tree(api: Api, id: string) {
-  const result = await api<Schema["git-tree"]>(`git/trees/${sha(id)}?recursive=1`);
+  const result = await api<Schema["git-tree"]>(
+    `git/trees/${sha(id)}?recursive=1`,
+  );
 
   check(
-    result.sha === id && result.truncated === false && Array.isArray(result.tree),
+    result.sha === id && result.truncated === false &&
+      Array.isArray(result.tree),
     "Cannot validate the complete Git tree. Use manual review.",
   );
 
@@ -226,15 +243,23 @@ async function text(api: Api, file: Entry) {
 
   check(bytes.length === file.size && !bytes.includes(0));
 
-  return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+  return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
+    bytes,
+  );
 }
 
-async function validateChanges(api: Api, base: Commit, merge: Commit, trusted: string) {
+async function validateChanges(
+  api: Api,
+  base: Commit,
+  merge: Commit,
+  trusted: string,
+) {
   const before = await tree(api, base.tree.sha);
   const after = await tree(api, merge.tree.sha);
 
-  const defaults =
-    base.sha === trusted ? before : await tree(api, (await commit(api, trusted)).tree.sha);
+  const defaults = base.sha === trusted
+    ? before
+    : await tree(api, (await commit(api, trusted)).tree.sha);
 
   for (const path of new Set([...before.keys(), ...defaults.keys()])) {
     if (/^\.github\/workflows\/[^/]+\.ya?ml$/i.test(path)) {
@@ -265,11 +290,13 @@ async function validateChanges(api: Api, base: Commit, merge: Commit, trusted: s
 
       if (
         file.type === "tree" &&
-        /^site(?:\/docs(?:\/(?:advanced|demo|guide|hosting|plugins|resources|\.vitepress(?:\/configs(?:\/locales)?)?))?)?$/.test(
-          path,
-        )
-      )
+        /^site(?:\/docs(?:\/(?:advanced|demo|guide|hosting|plugins|resources|\.vitepress(?:\/configs(?:\/locales)?)?))?)?$/
+          .test(
+            path,
+          )
+      ) {
         continue;
+      }
     }
 
     check(
@@ -303,22 +330,26 @@ async function validateChanges(api: Api, base: Commit, merge: Commit, trusted: s
       const added = content.slice(at, at + content.length - source.length);
 
       const item =
-        /^ {4}\{\n {6}text: "[A-Za-z0-9 .()+_-]+",\n {6}link: "\/plugins\/([a-z0-9-]+)",\n {4}\},\n$/.exec(
-          added,
-        );
+        /^ {4}\{\n {6}text: "[A-Za-z0-9 .()+_-]+",\n {6}link: "\/plugins\/([a-z0-9-]+)",\n {4}\},\n$/
+          .exec(
+            added,
+          );
 
       check(
         at >= 0 &&
           item &&
           content === source.slice(0, at) + added + source.slice(at) &&
-          changed.some((entry) => entry.path === `site/docs/plugins/${item[1]}.md`),
+          changed.some((entry) =>
+            entry.path === `site/docs/plugins/${item[1]}.md`
+          ),
         "Only one literal plugin link before the submission link is supported. Review configuration changes manually.",
       );
     } else {
       check(
-        !/<\s*(?:script|style|iframe|object|embed)\b|\{\{|<<<|<!--\s*@include|\bv-[\w-]+\s*=|\bon\w+\s*=|javascript:/i.test(
-          content,
-        ),
+        !/<\s*(?:script|style|iframe|object|embed)\b|\{\{|<<<|<!--\s*@include|\bv-[\w-]+\s*=|\bon\w+\s*=|javascript:/i
+          .test(
+            content,
+          ),
         "Potentially active Markdown needs manual review.",
       );
     }
@@ -339,7 +370,10 @@ async function create(api: Api, event: CommentEvent, trusted: string) {
 
   const testMerge = await readRef(api, `pull/${number}/merge`);
 
-  check(testMerge, "No test merge is available. Wait for GitHub and post a new command.");
+  check(
+    testMerge,
+    "No test merge is available. Wait for GitHub and post a new command.",
+  );
 
   const merge = await commit(api, testMerge);
 
@@ -363,7 +397,8 @@ async function create(api: Api, event: CommentEvent, trusted: string) {
 
   const compare = `${url}/compare/${base.ref}...${branch}?${form}`;
 
-  const ready = `${link} from ${head.sha} on ${base.sha}. [Open the translation PR](${compare}) and confirm the target and \`ready for translation\` label.`;
+  const ready =
+    `${link} from ${head.sha} on ${base.sha}. [Open the translation PR](${compare}) and confirm the target and \`ready for translation\` label.`;
 
   async function existing(id: string) {
     const tip = await commit(api, id);
@@ -386,7 +421,8 @@ async function create(api: Api, event: CommentEvent, trusted: string) {
 
   async function verifySource() {
     check(
-      (await readRef(api, `heads/${head.ref}`, head.repo!.full_name)) === head.sha,
+      (await readRef(api, `heads/${head.ref}`, head.repo!.full_name)) ===
+        head.sha,
       "The fork branch was deleted, changed or is inaccessible. Check the source and review again.",
     );
 
@@ -412,7 +448,10 @@ async function create(api: Api, event: CommentEvent, trusted: string) {
 
     await requireApproval(api, event, head.sha);
 
-    check(await authorized(api, event.comment.user), "Write permission could not be confirmed.");
+    check(
+      await authorized(api, event.comment.user),
+      "Write permission could not be confirmed.",
+    );
   }
 
   await verifyBeforeWrite();
@@ -440,7 +479,8 @@ async function create(api: Api, event: CommentEvent, trusted: string) {
     });
 
     check(
-      ref.ref === `refs/heads/${branch}` && ref.object.type === "commit" && ref.object.sha === id,
+      ref.ref === `refs/heads/${branch}` && ref.object.type === "commit" &&
+        ref.object.sha === id,
     );
   } catch (error) {
     const winner = await readRef(api, `heads/${branch}`);
@@ -465,7 +505,12 @@ function diagnostic(error: unknown) {
   return "Could not verify GitHub data or complete the request. Check the branch and retry with a new comment.";
 }
 
-export async function run(event: CommentEvent, trusted: string, token: string, send = fetch) {
+export async function run(
+  event: CommentEvent,
+  trusted: string,
+  token: string,
+  send = fetch,
+) {
   if (
     event.action !== "created" ||
     !event.issue.pull_request ||
@@ -491,7 +536,10 @@ export async function run(event: CommentEvent, trusted: string, token: string, s
 
   const api = github(token, send);
 
-  check(await authorized(api, user), "The commenter needs repository write access.");
+  check(
+    await authorized(api, user),
+    "The commenter needs repository write access.",
+  );
 
   let feedback: string;
 
@@ -514,9 +562,15 @@ if (import.meta.main) {
   try {
     check(Deno.env.get("GITHUB_REPOSITORY") === UPSTREAM);
 
-    const event = JSON.parse(await Deno.readTextFile(Deno.env.get("GITHUB_EVENT_PATH")!));
+    const event = JSON.parse(
+      await Deno.readTextFile(Deno.env.get("GITHUB_EVENT_PATH")!),
+    );
 
-    await run(event, Deno.env.get("GITHUB_SHA")!, Deno.env.get("GITHUB_TOKEN")!);
+    await run(
+      event,
+      Deno.env.get("GITHUB_SHA")!,
+      Deno.env.get("GITHUB_TOKEN")!,
+    );
   } catch (error) {
     console.error(diagnostic(error));
 
