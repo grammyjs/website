@@ -278,6 +278,10 @@ const pluginThirdparty = {
       link: "/plugins/entity-parser",
     },
     {
+      text: "Uzbek Helpers",
+      link: "/plugins/uz",
+    },
+    {
       text: "[Submit your PR!]",
       link: "/plugins/#create-your-own-plugins",
     },
