@@ -590,7 +590,7 @@ In turn, you will need to configure each fragment with its own config.
 
 ```ts
 bot.use(
-  session({
+  session<SessionData, MyContext>({
     type: "multi",
     foo: {
       // these are also the default values
@@ -619,11 +619,12 @@ The above example could use this interface when customizing the context object:
 interface SessionData {
   foo?: string;
   bar: { prop: number };
-  baz: { width?: number; height?: number };
+  baz?: { width?: number; height?: number };
 }
 ```
 
 You can then keep using `SessionFlavor<SessionData>` for your context object.
+Pass both type arguments explicitly when installing the middleware, as shown above (`session<SessionData, MyContext>(...)`), so that TypeScript checks each fragment against `SessionData` instead of inferring the fragment types from the storage adapters.
 
 ## Lazy Sessions
 
