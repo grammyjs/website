@@ -5,7 +5,7 @@ const USER = { login: "reviewer", id: 11, type: "User" };
 const UPSTREAM = { id: 101, full_name: "grammyjs/website", fork: false };
 const FORK = { id: 202, full_name: "writer/website", fork: true };
 const PR = "pulls/1347";
-const BRANCH = "heads/translations/pr-1347";
+const BRANCH = "heads/feat/translations-pr-1347";
 const TARGET = `git/ref/${BRANCH}`;
 const BASE = "1".repeat(40);
 const HEAD = "2".repeat(40);
@@ -36,7 +36,7 @@ function fixture() {
     issue: { number: 1347, pull_request: {} },
     comment: {
       user: USER,
-      body: "/create-translation-branch",
+      body: "/create-branch",
       created_at: "2026-12-29T12:00:00Z",
     },
   } as Parameters<typeof run>[0];
@@ -230,8 +230,8 @@ Deno.test("approved external plugin page and literal navigation entry produce on
   equal(f.tip, SNAPSHOT);
   equal(f.creations, 1);
 
-  match(f.comments[0], /github\.com\/grammyjs\/website\/tree\/translations\/pr-1347/);
-  match(f.comments[0], /compare\/main\.\.\.translations\/pr-1347/);
+  match(f.comments[0], /github\.com\/grammyjs\/website\/tree\/feat\/translations-pr-1347/);
+  match(f.comments[0], /compare\/main\.\.\.feat\/translations-pr-1347/);
   match(f.comments[0], /labels=ready\+for\+translation/);
   match(f.comments[0], /ready for translation/);
 
@@ -426,7 +426,7 @@ Deno.test("v1 must use the same build and check workflows as the trusted default
     } else {
       await f.execute(OTHER);
 
-      match(f.comments[0], /compare\/v1\.\.\.translations\/pr-1347/);
+      match(f.comments[0], /compare\/v1\.\.\.feat\/translations-pr-1347/);
 
       equal(f.creations, 1);
     }
