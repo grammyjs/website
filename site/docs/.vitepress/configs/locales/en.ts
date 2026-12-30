@@ -282,6 +282,10 @@ const pluginThirdparty = {
       link: "/plugins/grammy-emulate",
     },
     {
+      text: "Paymos Crypto Payments",
+      link: "/plugins/paymos",
+    },
+    {
       text: "[Submit your PR!]",
       link: "/plugins/#create-your-own-plugins",
     },
