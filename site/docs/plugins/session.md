@@ -590,7 +590,8 @@ In turn, you will need to configure each fragment with its own config.
 
 ```ts
 bot.use(
-  session({
+  // Help TypeScript infer the right parameters for multi sessions
+  session<SessionData, MyContext>({
     type: "multi",
     foo: {
       // these are also the default values
@@ -619,7 +620,7 @@ The above example could use this interface when customizing the context object:
 interface SessionData {
   foo?: string;
   bar: { prop: number };
-  baz: { width?: number; height?: number };
+  baz?: { width?: number; height?: number };
 }
 ```
 
