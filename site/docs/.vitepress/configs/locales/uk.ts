@@ -243,6 +243,10 @@ const pluginThirdparty = {
       link: "/uk/plugins/entity-parser",
     },
     {
+      text: "Наскрізне тестування",
+      link: "/uk/plugins/grammy-emulate",
+    },
+    {
       text: "[Відправте свій PR!]",
       link: "/uk/plugins/#створюите-власні-плагіни",
     },

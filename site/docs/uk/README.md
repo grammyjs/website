@@ -99,8 +99,8 @@ bot.start();
 
 <div style="font-size: 0.75rem; display: flex; justify-content: center;">
 
-© 2021-2026 &middot; grammY підтримує Telegram Bot API 10.2, який був [випущений](https://core.telegram.org/bots/api#july-14-2026) 14-го липня 2026 року.
-Остання зміна: Зникаючі повідомлення.
+© 2021-2026 &middot; grammY підтримує Telegram Bot API 10.5, який був [випущений](https://core.telegram.org/bots/api#november-22-2026) 22-го листопада 2026 року.
+Остання зміна: Налаштування бота.
 
 </div>
 </footer>

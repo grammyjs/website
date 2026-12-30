@@ -15,7 +15,6 @@ export default defineConfig({
 
   locales: {
     ...locale.siteEn,
-    ...locale.siteEs,
     ...locale.siteId,
     ...locale.siteUk,
     ...locale.siteZh,

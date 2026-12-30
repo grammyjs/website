@@ -100,8 +100,8 @@ bot.start();
 
 <div style="font-size: 0.75rem; display: flex; justify-content: center;">
 
-© 2021-2026 &middot; grammY 支持 Telegram Bot API 10.2，该 API 于 2026 年 7 月 14 日 [发布](https://core.telegram.org/bots/api#july-14-2026)。
-(最新亮点: 临时消息)
+© 2021-2026 &middot; grammY 支持 Telegram Bot API 10.5，该 API 于 2026 年 11 月 22 日 [发布](https://core.telegram.org/bots/api#november-22-2026)。
+(最新亮点: bot 设置)
 
 </div>
 </footer>

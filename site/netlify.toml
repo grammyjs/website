@@ -24,10 +24,6 @@ to = "/:splat/plugins/inline-query"
 status = 301
 
 [[redirects]]
-from = "/es/*"
-to = "/es/404.html"
-
-[[redirects]]
 from = "/id/*"
 to = "/id/404.html"
 

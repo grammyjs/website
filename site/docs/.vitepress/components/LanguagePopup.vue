@@ -2,7 +2,6 @@
 import { reactive, computed } from "vue";
 
 const languages: Record<string, string> = {
-  es: "Spanish",
   id: "Indonesian",
   zh: "Chinese",
   uk: "Ukrainian",

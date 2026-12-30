@@ -243,6 +243,10 @@ const pluginThirdparty = {
       link: "/zh/plugins/entity-parser",
     },
     {
+      text: "端到端测试",
+      link: "/zh/plugins/grammy-emulate",
+    },
+    {
       text: "[提交你的 PR!]",
       link: "/zh/plugins/#创建你自己的插件",
     },
