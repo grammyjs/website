@@ -847,13 +847,13 @@ const enhanced = enhanceStorage({
     2: addIsFavoriteFlagToPets,
     3: addUserSettings,
     10: extendUserSettings,
-    10.1: fixUserSettings,
-    11: compressData,
+    11: fixUserSettings,
+    12: compressData,
   },
 });
 ```
 
-Kamu bisa memilih berbagai macam penomoran sebagai versinya, selama ia berupa JavaScript number.
+Penomoran versi harus berupa integer.
 Tidak peduli seberapa besar data session sebuah chat telah berubah, segera setelah ia dibaca, ia akan dimigrasikan ke versi yang telah ditentukan hingga ia menggunakan struktur yang terbaru.
 
 ### Type untuk Peningkatan Storage

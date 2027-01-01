@@ -840,13 +840,13 @@ const enhanced = enhanceStorage({
     2: addIsFavoriteFlagToPets,
     3: addUserSettings,
     10: extendUserSettings,
-    10.1: fixUserSettings,
-    11: compressData,
+    11: fixUserSettings,
+    12: compressData,
   },
 });
 ```
 
-您可以选择任何 JavaScript 编号作为版本。
+版本必须为整数。
 无论聊天的会话数据发展了多远，一旦被读取，它就会通过版本进行迁移，直到它使用最新的结构。
 
 ### 增强存储的类型
